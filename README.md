@@ -24,6 +24,7 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 
 - 半透明底卡 + 描边，逐行显示 `[色块] 玩家名 [距离]`
 - 缩放 `0.5x ~ 2.0x`，四角锚点可选（左上 / 右上 / 左下 / 右下），支持边距偏移
+- 排序方式可切换：**按距离**（由近到远，默认）或**按首字母**（A-Z），同距离/同名时顺序稳定不抖动
 - 自动避让屏幕边界：任意分辨率、任意 GUI 缩放、`2.0x` 缩放都不会被裁切
 - 「区块内全员」为 0 人时自动隐藏；「指定多人」少于 2 人时自动隐藏（单人已能用固定颜色区分，无需图例）
 
@@ -63,7 +64,7 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 ## 安装
 
 1. 安装 Fabric Loader（>= 0.19.0）
-2. 将 `player-highlighter-1.0.0.jar` 与 [Fabric API](https://modrinth.com/mod/fabric-api) 一起放入 `.minecraft/mods/`
+2. 将 [Releases](https://github.com/XYun553/player-highlighter/releases) 页面下载的 jar 与 [Fabric API](https://modrinth.com/mod/fabric-api) 一起放入 `.minecraft/mods/`
 3. 可选：放入 [Mod Menu](https://modrinth.com/mod/modmenu) 以获得配置入口
 
 本模组为**纯客户端**模组，服务端无需安装，也不会向服务端发送任何额外数据包。
@@ -104,6 +105,7 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 | `panelOffsetY` | int | `8` | 面板垂直边距，范围 0–512 |
 | `showDistanceInPanel` | boolean | `true` | 图例中是否显示与目标的距离 |
 | `tracerEnabled` | boolean | `false` | 引导连线开关 |
+| `panelSortOrder` | string | `DISTANCE` | 图例排序：`DISTANCE`（按距离）/ `ALPHABETICAL`（按首字母） |
 
 > 扫描范围始终限定在**客户端已加载的区块**内，绝不会获取服务端有但客户端没加载的实体信息。
 
@@ -119,7 +121,7 @@ cd player-highlighter
 ./gradlew build          # Windows: gradlew.bat build
 ```
 
-产物：`build/libs/player-highlighter-1.0.0.jar`
+产物：`build/libs/player-highlighter-<version>.jar`
 
 > 本项目使用 Minecraft 26.2 官方去混淆的 Mojang 命名，因此 `build.gradle` 中**没有** `mappings` 配置块，构建产物也无需 remap。
 

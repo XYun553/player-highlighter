@@ -226,12 +226,19 @@ public final class HighlightSettingsScreen extends Screen {
 			.build());
 
 		y += pitch;
-		// 重新随机配色是独立动作，单占一行并居中，避免与上面的开关混排。
+		// 面板排序与重新随机配色共用一行左右双列，不额外增加总行数。
+		this.addRenderableWidget(Button
+			.builder(this.sortOrderLabel(), button -> {
+				this.config.setPanelSortOrder(this.config.panelSortOrder().next());
+				button.setMessage(this.sortOrderLabel());
+			})
+			.bounds(left, y, half, rowHeight)
+			.build());
+
 		this.addRenderableWidget(Button
 			.builder(Component.translatable("player-highlighter.gui.reroll"), button ->
 				HighlightManager.getInstance().rerollPalette())
-			.bounds(left + (contentWidth - Math.min(DONE_BUTTON_MAX_WIDTH, contentWidth)) / 2, y,
-				Math.min(DONE_BUTTON_MAX_WIDTH, contentWidth), rowHeight)
+			.bounds(rightX, y, half, rowHeight)
 			.build());
 
 		y += pitch + 4;
@@ -434,6 +441,11 @@ public final class HighlightSettingsScreen extends Screen {
 
 	private Component tracerLabel() {
 		return Component.translatable("player-highlighter.gui.tracer", this.onOff(this.config.tracerEnabled));
+	}
+
+	private Component sortOrderLabel() {
+		return Component.translatable("player-highlighter.gui.panel_sort",
+			this.config.panelSortOrder().displayName());
 	}
 
 	private Component cornerLabel() {

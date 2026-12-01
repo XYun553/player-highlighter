@@ -3,6 +3,7 @@ package com.example.playerhighlighter.client.config;
 import com.example.playerhighlighter.client.core.ColorPalette;
 import com.example.playerhighlighter.client.core.HighlightMode;
 import com.example.playerhighlighter.client.core.PanelCorner;
+import com.example.playerhighlighter.client.core.PanelSortOrder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,8 @@ public final class ModConfig {
 	public boolean showDistanceInPanel = true;
 	/** 碰撞中心引导连线（Tracer）。旧配置文件缺失该字段时由字段初始值兜底为 false。 */
 	public boolean tracerEnabled = false;
+	/** HUD 图例排序方式。旧配置缺失 / null / 非法值统一回退 {@code DISTANCE}。 */
+	public String panelSortOrder = PanelSortOrder.DISTANCE.name();
 
 	/** 容错后的模式枚举。 */
 	public HighlightMode mode() {
@@ -54,6 +57,15 @@ public final class ModConfig {
 
 	public void setPanelCorner(final PanelCorner corner) {
 		this.panelCorner = (corner == null ? PanelCorner.TOP_RIGHT : corner).name();
+	}
+
+	/** 容错后的面板排序方式。字段为 null 或非法值时回退 {@code DISTANCE}。 */
+	public PanelSortOrder panelSortOrder() {
+		return PanelSortOrder.byName(this.panelSortOrder);
+	}
+
+	public void setPanelSortOrder(final PanelSortOrder order) {
+		this.panelSortOrder = (order == null ? PanelSortOrder.DISTANCE : order).name();
 	}
 
 	/** 单人模式使用的固定颜色，24 位 {@code 0xRRGGBB}。 */
@@ -166,6 +178,7 @@ public final class ModConfig {
 		}
 
 		this.panelCorner = panelCorner().name();
+		this.panelSortOrder = panelSortOrder().name();
 		this.panelScale = clamp(this.panelScale, MIN_PANEL_SCALE, MAX_PANEL_SCALE);
 		this.customChunkRadius = clamp(this.customChunkRadius, MIN_CHUNK_RADIUS, MAX_CHUNK_RADIUS);
 		this.panelOffsetX = clamp(this.panelOffsetX, MIN_PANEL_OFFSET, MAX_PANEL_OFFSET);

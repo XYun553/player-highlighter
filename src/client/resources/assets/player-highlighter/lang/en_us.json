@@ -8,6 +8,9 @@
 	"player-highlighter.panel.corner.bottom_left": "Bottom Left",
 	"player-highlighter.panel.corner.bottom_right": "Bottom Right",
 
+	"player-highlighter.panel.sort.distance": "Distance",
+	"player-highlighter.panel.sort.alphabetical": "A-Z",
+
 	"player-highlighter.hud.title": "Highlights (%s)",
 	"player-highlighter.hud.distance": "%sm",
 
@@ -37,6 +40,7 @@
 	"player-highlighter.gui.corner": "Corner: %s",
 	"player-highlighter.gui.scale": "Panel scale: %s%%",
 	"player-highlighter.gui.distance": "Show distance: %s",
+	"player-highlighter.gui.panel_sort": "Panel Sort: %s",
 	"player-highlighter.gui.tracer": "Tracer Lines: %s",
 	"player-highlighter.gui.reroll": "Re-roll colors",
 	"player-highlighter.gui.save": "Save and close",

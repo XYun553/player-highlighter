@@ -8,6 +8,9 @@
 	"player-highlighter.panel.corner.bottom_left": "左下",
 	"player-highlighter.panel.corner.bottom_right": "右下",
 
+	"player-highlighter.panel.sort.distance": "距离",
+	"player-highlighter.panel.sort.alphabetical": "首字母",
+
 	"player-highlighter.hud.title": "玩家高亮 (%s)",
 	"player-highlighter.hud.distance": "%s米",
 
@@ -37,6 +40,7 @@
 	"player-highlighter.gui.corner": "位置: %s",
 	"player-highlighter.gui.scale": "面板大小: %s%%",
 	"player-highlighter.gui.distance": "显示距离: %s",
+	"player-highlighter.gui.panel_sort": "面板排序: %s",
 	"player-highlighter.gui.tracer": "连线引导: %s",
 	"player-highlighter.gui.reroll": "重新随机配色",
 	"player-highlighter.gui.save": "保存并关闭",

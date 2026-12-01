@@ -13,7 +13,6 @@ import org.jspecify.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -208,10 +207,15 @@ public final class HighlightManager {
 	/**
 	 * HUD 使用的只读快照：按玩家名排序（同名前按距离）以保证列表逐帧稳定、不会跳动。
 	 */
+	/**
+	 * HUD 图例的渲染快照，按当前配置的排序方式重排。
+	 *
+	 * <p>每帧读取 {@link ConfigManager#get()}，因此设置界面切换排序后当帧就能看到顺序变化，无需重扫。
+	 * 缓存本身是 {@link ConcurrentHashMap}，迭代顺序不稳定，必须依赖比较器给出的全序（含 UUID 兜底）才能避免抖动。
+	 */
 	public List<HighlightEntry> snapshot() {
 		final List<HighlightEntry> entries = new ArrayList<>(this.highlights.values());
-		entries.sort(Comparator.comparing(HighlightEntry::name, String.CASE_INSENSITIVE_ORDER)
-			.thenComparingDouble(HighlightEntry::distance));
+		entries.sort(ConfigManager.get().panelSortOrder().comparator());
 		return entries;
 	}
 
