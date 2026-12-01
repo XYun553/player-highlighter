@@ -41,3 +41,7 @@ replay_*.log
 
 # workbuddy 本地工作区状态（记忆、缓存，非源码）
 .workbuddy/
+
+# 本地开发文档，不入库
+AGENTS.md
+SPEC.md
