@@ -1,0 +1,52 @@
+{
+	"player-highlighter.mode.single": "指定单人",
+	"player-highlighter.mode.multi_selected": "指定多人",
+	"player-highlighter.mode.all_loaded": "区块内全员",
+
+	"player-highlighter.panel.corner.top_left": "左上",
+	"player-highlighter.panel.corner.top_right": "右上",
+	"player-highlighter.panel.corner.bottom_left": "左下",
+	"player-highlighter.panel.corner.bottom_right": "右下",
+
+	"player-highlighter.hud.title": "玩家高亮 (%s)",
+	"player-highlighter.hud.distance": "%s米",
+
+	"player-highlighter.gui.title": "玩家高亮设置",
+	"player-highlighter.gui.enabled": "总开关: %s",
+	"player-highlighter.gui.mode": "模式: %s",
+	"player-highlighter.gui.on": "开",
+	"player-highlighter.gui.off": "关",
+
+	"player-highlighter.gui.section.target": "目标配置",
+	"player-highlighter.gui.single_name": "目标玩家名",
+	"player-highlighter.gui.single_name_hint": "玩家名（不区分大小写）",
+	"player-highlighter.gui.fill_online": "填入在线玩家",
+	"player-highlighter.gui.preset_color": "预设颜色",
+	"player-highlighter.gui.hex_hint": "#RRGGBB",
+	"player-highlighter.gui.color_swatch": "颜色 %s",
+	"player-highlighter.gui.online_players": "在线玩家",
+	"player-highlighter.gui.no_players": "暂无可选玩家",
+	"player-highlighter.gui.all_loaded_count": "已加载区块内高亮 %s 人",
+
+	"player-highlighter.gui.section.range": "区块范围与面板",
+	"player-highlighter.gui.range.loaded": "范围: 跟随已加载区块",
+	"player-highlighter.gui.range.custom": "范围: 自定义半径",
+	"player-highlighter.gui.radius": "半径: %s 区块",
+	"player-highlighter.gui.radius.follow": "半径: 跟随区块",
+	"player-highlighter.gui.panel": "面板: %s",
+	"player-highlighter.gui.corner": "位置: %s",
+	"player-highlighter.gui.scale": "面板大小: %s%%",
+	"player-highlighter.gui.distance": "显示距离: %s",
+	"player-highlighter.gui.tracer": "连线引导: %s",
+	"player-highlighter.gui.reroll": "重新随机配色",
+	"player-highlighter.gui.save": "保存并关闭",
+
+	"player-highlighter.picker.title": "选择玩家",
+	"player-highlighter.picker.search": "玩家搜索",
+	"player-highlighter.picker.search_hint": "搜索玩家名",
+	"player-highlighter.picker.empty": "没有其他在线玩家",
+	"player-highlighter.picker.back": "返回",
+
+	"key.category.player-highlighter.main": "玩家高亮",
+	"key.player-highlighter.open_settings": "打开设置界面"
+}

@@ -1,0 +1,52 @@
+{
+	"player-highlighter.mode.single": "Single Target",
+	"player-highlighter.mode.multi_selected": "Selected Players",
+	"player-highlighter.mode.all_loaded": "All Loaded",
+
+	"player-highlighter.panel.corner.top_left": "Top Left",
+	"player-highlighter.panel.corner.top_right": "Top Right",
+	"player-highlighter.panel.corner.bottom_left": "Bottom Left",
+	"player-highlighter.panel.corner.bottom_right": "Bottom Right",
+
+	"player-highlighter.hud.title": "Highlights (%s)",
+	"player-highlighter.hud.distance": "%sm",
+
+	"player-highlighter.gui.title": "Player Highlighter Settings",
+	"player-highlighter.gui.enabled": "Enabled: %s",
+	"player-highlighter.gui.mode": "Mode: %s",
+	"player-highlighter.gui.on": "ON",
+	"player-highlighter.gui.off": "OFF",
+
+	"player-highlighter.gui.section.target": "Targets",
+	"player-highlighter.gui.single_name": "Target player name",
+	"player-highlighter.gui.single_name_hint": "Player name (case-insensitive)",
+	"player-highlighter.gui.fill_online": "Pick online",
+	"player-highlighter.gui.preset_color": "Preset color",
+	"player-highlighter.gui.hex_hint": "#RRGGBB",
+	"player-highlighter.gui.color_swatch": "Color %s",
+	"player-highlighter.gui.online_players": "Online players",
+	"player-highlighter.gui.no_players": "No players available",
+	"player-highlighter.gui.all_loaded_count": "%s player(s) highlighted in loaded chunks",
+
+	"player-highlighter.gui.section.range": "Chunk range and panel",
+	"player-highlighter.gui.range.loaded": "Range: loaded chunks",
+	"player-highlighter.gui.range.custom": "Range: custom radius",
+	"player-highlighter.gui.radius": "Radius: %s chunks",
+	"player-highlighter.gui.radius.follow": "Radius: follow chunks",
+	"player-highlighter.gui.panel": "Panel: %s",
+	"player-highlighter.gui.corner": "Corner: %s",
+	"player-highlighter.gui.scale": "Panel scale: %s%%",
+	"player-highlighter.gui.distance": "Show distance: %s",
+	"player-highlighter.gui.tracer": "Tracer Lines: %s",
+	"player-highlighter.gui.reroll": "Re-roll colors",
+	"player-highlighter.gui.save": "Save and close",
+
+	"player-highlighter.picker.title": "Pick a player",
+	"player-highlighter.picker.search": "Player search",
+	"player-highlighter.picker.search_hint": "Search player name",
+	"player-highlighter.picker.empty": "No other players online",
+	"player-highlighter.picker.back": "Back",
+
+	"key.category.player-highlighter.main": "Player Highlighter",
+	"key.player-highlighter.open_settings": "Open settings"
+}

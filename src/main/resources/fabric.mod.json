@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "player-highlighter",
+	"version": "${version}",
+	"name": "Player Highlighter",
+	"description": "Client-side player highlighting: vanilla glowing outlines recolored per player, plus a scalable HUD color legend. No server-side installation required.",
+	"authors": [
+		"Me!"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/player-highlighter/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.example.playerhighlighter.client.PlayerHighlighterClient"
+		],
+		"modmenu": [
+			"com.example.playerhighlighter.client.compat.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		{
+			"config": "player-highlighter.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
