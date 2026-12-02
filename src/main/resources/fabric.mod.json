@@ -5,7 +5,7 @@
 	"name": "Player Highlighter",
 	"description": "Client-side player highlighting: vanilla glowing outlines recolored per player, plus a scalable HUD color legend. No server-side installation required.",
 	"authors": [
-		"Me!"
+		"xiyun"
 	],
 	"license": "CC0-1.0",
 	"icon": "assets/player-highlighter/icon.png",
