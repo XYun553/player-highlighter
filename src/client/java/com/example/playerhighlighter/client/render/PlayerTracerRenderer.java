@@ -8,6 +8,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,10 +20,13 @@ import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.renderer.state.level.CameraEntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
@@ -114,10 +118,12 @@ public final class PlayerTracerRenderer {
 		}
 
 		// 用与实体渲染一致的 partialTick 做位置插值，避免线条以 20 TPS 抖动。
+		// 注意：相机位置直接取自 cameraRenderState（已按相机实体 partialTick 插值过），
+		// 与实体插值分属两条 vanilla 既有路径，不做混合。
 		final float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		final CameraRenderState cameraState = context.levelState().cameraRenderState;
 		final Vec3 cameraPos = cameraState.pos;
-		final Vec3 from = resolveStart(minecraft, cameraState, self, partialTick);
+		final Vec3 from = resolveStart(minecraft, context, cameraState, self, partialTick);
 
 		for (AbstractClientPlayer player : level.players()) {
 			if (player == null || player == self || player.isRemoved()) {
@@ -197,33 +203,129 @@ public final class PlayerTracerRenderer {
 	 *
 	 * <ul>
 	 *     <li><b>第三人称</b>（{@code CameraType#isFirstPerson()} 为 false）：本地玩家插值后的碰撞箱中心，
-	 *     与端点同口径，线条自然从身体中间伸出。</li>
-	 *     <li><b>第一人称</b>：{@code cameraPos + forward * 1.0 - up * 0.03}。
-	 *     第一人称下相机就在眼睛位置，若仍用碰撞箱中心会落在身体中部，必须低头才看得到；
-	 *     前移 1.0 格让线条从准星正下方极近处起步，再沿镜头上方向下微偏 0.03 格，
-	 *     既不压住准星，平视时也能清楚看出线条朝哪一侧拐。</li>
+	 *     与端点同口径，线条自然从身体中间伸出；不做任何摇晃抵消。</li>
+	 *     <li><b>第一人称</b>：锚定在<b>相机局部空间</b>的 {@code (0, -0.03, -1)}，
+	 *     再抵消原版施加在投影上的视角摇晃，最终旋回世界空间。见 {@link #firstPersonStart}。</li>
 	 * </ul>
-	 *
-	 * <p>前向/上向由 {@code CameraRenderState#orientation}（相机世界旋转四元数）旋转基向量得到，
-	 * 与原版 {@code Camera} 内部 {@code FORWARDS.rotate(rotation, forwards)} /
-	 * {@code UP.rotate(rotation, up)} 的做法一致（26.2 的 Camera 已不提供 getLookVector/getUpVector）。
 	 */
-	private static Vec3 resolveStart(final Minecraft minecraft, final CameraRenderState cameraState,
-			final LocalPlayer self, final float partialTick) {
+	private static Vec3 resolveStart(final Minecraft minecraft, final LevelRenderContext context,
+			final CameraRenderState cameraState, final LocalPlayer self, final float partialTick) {
 		if (!minecraft.options.getCameraType().isFirstPerson()) {
 			return boundingBoxCenter(self, partialTick);
 		}
 
-		final Quaternionf orientation = cameraState.orientation;
-		final Vector3f forward = new Vector3f(0.0F, 0.0F, -1.0F).rotate(orientation);
-		final Vector3f up = new Vector3f(0.0F, 1.0F, 0.0F).rotate(orientation);
+		return firstPersonStart(context, cameraState);
+	}
 
-		return cameraState.pos
-			.add(forward.x * FIRST_PERSON_FORWARD_OFFSET,
-				forward.y * FIRST_PERSON_FORWARD_OFFSET,
-				forward.z * FIRST_PERSON_FORWARD_OFFSET)
-			.subtract(up.x * FIRST_PERSON_DOWN_OFFSET,
-				up.y * FIRST_PERSON_DOWN_OFFSET,
-				up.z * FIRST_PERSON_DOWN_OFFSET);
+	/**
+	 * 第一人称起点：把「相机局部空间的固定点」反算成世界坐标，使它在屏幕上稳稳钉住。
+	 *
+	 * <h2>为什么需要抵消</h2>
+	 * 26.2 的 {@code GameRenderer#renderLevel} 是这样应用视角摇晃的：
+	 * <pre>{@code
+	 * PoseStack bobStack = new PoseStack();
+	 * this.bobHurt(cameraState, bobStack);
+	 * if (optionsState.bobView) this.bobView(cameraState, bobStack);
+	 * projectionMatrix.mul(bobStack.last().pose());
+	 * }</pre>
+	 * 即 {@code P' = P * B}。顶点链为 {@code clip = P * B * V * p}，所以 <b>B 作用在视图空间</b>
+	 * （相机旋转之后、投影之前），是整幅画面的摇晃。若起点只按相机朝向算，
+	 * 它会跟着画面一起晃，走动时表现为起点在准星下方来回摆动。
+	 *
+	 * <h2>抵消推导</h2>
+	 * 希望 {@code B * V * p = v0}（v0 为相机局部空间里的固定点），则
+	 * {@code p = V⁻¹ * B⁻¹ * v0}。{@code V} 是纯旋转（相机平移已由父级扣除），
+	 * 其逆即 {@code orientation} 本身，于是：
+	 * <pre>{@code
+	 * offset = orientation * (B⁻¹ * v0)
+	 * }</pre>
+	 * 这里对<b>整个 B 求逆</b>（含 {@code bobHurt} 受击摇晃与 {@code bobView} 步态摇晃），
+	 * 顺序与 vanilla 完全一致（先 hurt 后 view），因此受击瞬间起点也不会跳。
+	 *
+	 * <p><b>终点不参与抵消</b>——它必须跟着世界一起晃，才能紧贴目标玩家的身体。
+	 */
+	private static Vec3 firstPersonStart(final LevelRenderContext context, final CameraRenderState cameraState) {
+		// 相机局部空间（右手系，-Z 为前方）：准星正下方极近处。
+		final Vector3f local = new Vector3f(0.0F, -(float) FIRST_PERSON_DOWN_OFFSET,
+			-(float) FIRST_PERSON_FORWARD_OFFSET);
+
+		// B⁻¹ 作用于局部点，抵消即将被施加的摇晃。
+		bobMatrix(context.gameRenderer().gameRenderState(), cameraState).invert().transformPosition(local);
+
+		// 视图空间 → 世界空间方向。
+		local.rotate(cameraState.orientation);
+
+		return cameraState.pos.add(local.x, local.y, local.z);
+	}
+
+	/**
+	 * 按 {@code GameRenderer} 的同一公式与同一顺序构造当前帧的摇晃矩阵。
+	 *
+	 * <p>输入全部取自 {@link CameraRenderState#entityRenderState}——这些值在提取阶段
+	 * 已按相机实体 partialTick 插值完毕，因此本方法不需要（也不应该）再传 partialTick，
+	 * 从而彻底排除「相机与实体插值来源不一致」的可能。
+	 */
+	private static Matrix4f bobMatrix(final GameRenderState gameState, final CameraRenderState cameraState) {
+		final PoseStack stack = new PoseStack();
+		applyBobHurt(gameState, cameraState, stack);
+
+		if (gameState.optionsRenderState.bobView) {
+			applyBobView(cameraState, stack);
+		}
+
+		return stack.last().pose();
+	}
+
+	/** 与 {@code GameRenderer#bobHurt(CameraRenderState, PoseStack)} 逐行对应。 */
+	private static void applyBobHurt(final GameRenderState gameState, final CameraRenderState cameraState,
+			final PoseStack stack) {
+		final CameraEntityRenderState entity = cameraState.entityRenderState;
+
+		if (!entity.isLiving) {
+			return;
+		}
+
+		float hurt = entity.hurtTime;
+
+		if (entity.isDeadOrDying) {
+			final float duration = Math.min(entity.deathTime, 20.0F);
+			stack.mulPose(Axis.ZP.rotationDegrees(40.0F - 8000.0F / (duration + 200.0F)));
+		}
+
+		if (hurt < 0.0F) {
+			return;
+		}
+
+		// vanilla 未防此处除零；hurtDuration 恒与 hurtTime 同步写入，正常不会为 0。
+		// 但对本模组而言，除零会得到 NaN 矩阵并把整条连线算成 NaN，因此显式兜底。
+		if (entity.hurtDuration <= 0) {
+			return;
+		}
+
+		hurt /= entity.hurtDuration;
+		hurt = Mth.sin(hurt * hurt * hurt * hurt * (float) Math.PI);
+		final float rr = entity.hurtDir;
+		stack.mulPose(Axis.YP.rotationDegrees(-rr));
+		final float tiltAmount = (float) (-hurt * 14.0 * gameState.optionsRenderState.damageTiltStrength);
+		stack.mulPose(Axis.ZP.rotationDegrees(tiltAmount));
+		stack.mulPose(Axis.YP.rotationDegrees(rr));
+	}
+
+	/** 与 {@code GameRenderer#bobView(CameraRenderState, PoseStack)} 逐行对应。 */
+	private static void applyBobView(final CameraRenderState cameraState, final PoseStack stack) {
+		final CameraEntityRenderState entity = cameraState.entityRenderState;
+
+		if (!entity.isPlayer) {
+			return;
+		}
+
+		final float walk = entity.backwardsInterpolatedWalkDistance;
+		final float bob = entity.bob;
+		stack.translate(
+			Mth.sin(walk * (float) Math.PI) * bob * 0.5F,
+			-Math.abs(Mth.cos(walk * (float) Math.PI) * bob),
+			0.0F);
+		stack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(walk * (float) Math.PI) * bob * 3.0F));
+		stack.mulPose(Axis.XP.rotationDegrees(Math.abs(Mth.cos(walk * (float) Math.PI - 0.2F) * bob) * 5.0F));
 	}
 }
