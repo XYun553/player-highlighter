@@ -1,6 +1,7 @@
 package com.example.playerhighlighter.client.mixin;
 
 import com.example.playerhighlighter.client.core.HighlightManager;
+import com.example.playerhighlighter.client.render.RenderScope;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,11 +22,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 而 {@code LevelRenderer} 只在 {@code outlineColor != 0} 时才提交实体轮廓几何。
  *
  * <p>Mixin 体只做一次委托调用，业务判断全部在 {@link HighlightManager} 内。
+ *
+ * <p><b>作用域限制</b>：只有 {@link RenderScope#isWorldEntityExtraction()} 为真——即当前正处于
+ * {@code LevelExtractor#extractVisibleEntities} 的主世界批量提取阶段——才允许覆写。
+ * 其余时刻（Xaero's Minimap / World Map 离屏烘培玩家头像、GUI 实体预览、刷怪笼展示实体等）
+ * 一律返回原版结果，避免把第三方模组的离屏产物一起染成高亮色。
  */
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
 	@Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
 	private void playerhighlighter$forceGlowing(final Entity entity, final CallbackInfoReturnable<Boolean> callback) {
+		if (!RenderScope.isWorldEntityExtraction()) {
+			return;
+		}
+
 		if (HighlightManager.getInstance().isHighlighted(entity)) {
 			callback.setReturnValue(true);
 		}

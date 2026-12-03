@@ -1,6 +1,7 @@
 package com.example.playerhighlighter.client.mixin;
 
 import com.example.playerhighlighter.client.core.HighlightManager;
+import com.example.playerhighlighter.client.render.RenderScope;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,11 +21,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * 因此这里直接返回自定义颜色即可无缝接入原版发光轮廓管线，无需触碰 OpenGL / Blaze3D。
  *
  * <p>Mixin 体只做一次委托调用，未命中时保持原版逻辑不变。
+ *
+ * <p><b>作用域限制</b>：与 {@code MinecraftMixin} 同源，只在
+ * {@code LevelExtractor#extractVisibleEntities} 执行期间生效。26.2 全库里
+ * {@code getTeamColor()} 唯一的渲染消费点就是上面那行 {@code outlineColor} 赋值，
+ * 但它同样会被第三方模组的离屏实体渲染间接触发，因此必须一起收窄。
  */
 @Mixin(Entity.class)
 public abstract class EntityMixin {
 	@Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
 	private void playerhighlighter$overrideOutlineColor(final CallbackInfoReturnable<Integer> callback) {
+		if (!RenderScope.isWorldEntityExtraction()) {
+			return;
+		}
+
 		final int color = HighlightManager.getInstance().getHighlightColor((Entity) (Object) this);
 
 		if (color != HighlightManager.NO_COLOR) {
