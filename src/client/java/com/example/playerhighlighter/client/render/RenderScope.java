@@ -16,7 +16,13 @@ package com.example.playerhighlighter.client.render;
  * 由 {@code LevelExtractorMixin} 在 {@code LevelExtractor#extractVisibleEntities} 前后开关本标记，
  * 其余任何时刻一律放行原版逻辑。
  *
- * <p><b>线程</b>：关卡提取固定在渲染线程执行，故用普通计数而非 {@link ThreadLocal}。
+ * <p><b>不区分线程</b>：曾经尝试过「非渲染线程也放行」，试图让 EntityCulling 的后台剔除任务豁免高亮玩家。
+ * 反汇编 EntityCulling 1.12.2 后确认该推断不成立（它的后台线程只读一个在客户端 tick 期间写好的
+ * boolean 缓存，从不调用发光方法），那条分支已删除。EntityCulling 的豁免改由
+ * {@code EntityCullingCompat} 通过其官方 {@code addDynamicEntityWhitelist} API 完成，
+ * 与渲染作用域完全解耦。
+ *
+ * <p><b>线程</b>：关卡提取固定在渲染线程执行，故作用域用普通计数而非 {@link ThreadLocal}。
  * 用计数而不是布尔，是为了容忍同名方法的非常规重入：内层先退出也不会提前关掉外层的作用域。
  */
 public final class RenderScope {

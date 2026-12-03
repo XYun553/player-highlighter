@@ -1,6 +1,7 @@
 package com.example.playerhighlighter.client;
 
 import com.example.playerhighlighter.PlayerHighlighter;
+import com.example.playerhighlighter.client.compat.EntityCullingCompat;
 import com.example.playerhighlighter.client.config.ConfigManager;
 import com.example.playerhighlighter.client.core.HighlightManager;
 import com.example.playerhighlighter.client.gui.HighlightSettingsScreen;
@@ -53,6 +54,10 @@ public class PlayerHighlighterClient implements ClientModInitializer {
 			VanillaHudElements.CHAT,
 			PlayerHighlighter.id("legend"),
 			new PlayerLegendHud());
+
+		// EntityCulling 软兼容：把当前高亮玩家注册进它的动态白名单。
+		// 未安装时不触碰任何 EntityCulling 类（内部先查 isModLoaded，再用反射）。
+		EntityCullingCompat.init();
 
 		PlayerHighlighter.LOGGER.info(
 			"Player Highlighter ready: mode={}, enabled={}, config={} ({} ms)",

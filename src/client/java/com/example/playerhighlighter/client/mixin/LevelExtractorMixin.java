@@ -37,8 +37,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 范围精确到「主世界这一帧的可见实体状态提取」，既没有放宽到整个 {@code renderLevel}，
  * 也没有覆盖方块实体、天空、区块网格等其他提取环节。
  * Xaero 这类离屏调用发生在关卡提取之外，此时标记为 {@code false}，原版逻辑原样放行。
+ *
+ * <h2>为什么 priority = 500</h2>
+ * Mixin 的 priority 是「数值越小越先应用」，默认 1000。同一注入点上先被应用的 mixin，
+ * 其回调在字节码里排得更靠前，因此 {@code 500} 能保证本作用域在任何使用默认优先级的
+ * 模组（Sodium 的区块可见性剔除等）之前打开，避免它们先按 {@code false} 判定把墙后玩家剔掉。
+ * 若某个模组显式用了更小的 priority，可按同样思路继续下调。
  */
-@Mixin(LevelExtractor.class)
+@Mixin(value = LevelExtractor.class, priority = 500)
 public class LevelExtractorMixin {
 	@Inject(method = "extractVisibleEntities", at = @At("HEAD"))
 	private void playerhighlighter$enterEntityExtraction(final Camera camera, final Frustum frustum,

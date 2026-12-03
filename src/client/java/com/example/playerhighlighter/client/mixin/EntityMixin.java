@@ -26,6 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code LevelExtractor#extractVisibleEntities} 执行期间生效。26.2 全库里
  * {@code getTeamColor()} 唯一的渲染消费点就是上面那行 {@code outlineColor} 赋值，
  * 但它同样会被第三方模组的离屏实体渲染间接触发，因此必须一起收窄。
+ *
+ * <p><b>为什么不再拦截 {@code Entity#isCurrentlyGlowing()}</b>：曾经按「提取作用域内 或 非渲染线程」
+ * 放行过该方法，试图让 EntityCulling 的后台剔除任务豁免高亮玩家。反汇编 EntityCulling 1.12.2 后发现
+ * 这条推断不成立——它的 {@code CullTask} 从不调用 {@code isCurrentlyGlowing}，而是读
+ * {@code Cullable#isShouldEntityAppearGlowing()} 这个在<b>客户端 tick</b>期间写好的缓存字段。
+ * 因此该覆写实际不起作用，已移除；EntityCulling 的豁免改由
+ * {@link com.example.playerhighlighter.client.compat.EntityCullingCompat} 通过其官方动态白名单 API 完成。
  */
 @Mixin(Entity.class)
 public abstract class EntityMixin {

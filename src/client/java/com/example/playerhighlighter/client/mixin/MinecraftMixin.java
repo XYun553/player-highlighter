@@ -27,6 +27,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code LevelExtractor#extractVisibleEntities} 的主世界批量提取阶段——才允许覆写。
  * 其余时刻（Xaero's Minimap / World Map 离屏烘培玩家头像、GUI 实体预览、刷怪笼展示实体等）
  * 一律返回原版结果，避免把第三方模组的离屏产物一起染成高亮色。
+ *
+ * <p><b>与 {@code EntityMixin#playerhighlighter$glowForExtractionAndCulling} 的分工</b>：
+ * 原版本方法体第一部分就是 {@code entity.isCurrentlyGlowing()}，那一条已由 EntityMixin 覆写，
+ * 因此在提取阶段本注入其实是冗余的。保留它是为了让「提取阶段强制发光」这一意图
+ * 在唯一被原版调用的渲染判定入口上显式成立——万一某个实体子类重写了
+ * {@code isCurrentlyGlowing()} 且不调用 super，这里仍能兜住。
+ *
+ * <p>反过来，后台剔除线程（EntityCulling {@code CullTask}）调用本方法时，
+ * 这里按作用域规则<b>不</b>介入，但原版方法体会转发到已被覆写的
+ * {@code isCurrentlyGlowing()}，从而拿到 {@code true}，这正是剔除豁免所需的结果。
  */
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
