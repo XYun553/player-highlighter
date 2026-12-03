@@ -4,7 +4,6 @@ import com.example.playerhighlighter.client.config.ConfigManager;
 import com.example.playerhighlighter.client.config.ModConfig;
 import com.example.playerhighlighter.client.core.HighlightEntry;
 import com.example.playerhighlighter.client.core.HighlightManager;
-import com.example.playerhighlighter.client.core.HighlightMode;
 import com.example.playerhighlighter.client.core.PanelCorner;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -42,8 +41,13 @@ public final class PlayerLegendHud implements HudElement {
 	private static final int NAME_COLOR = 0xFFE4E4E4;
 	private static final int DISTANCE_COLOR = 0xFFA0A0A0;
 
-	/** 多人模式下少于这个命中数就不展示面板（SPEC 第 2 节）。 */
-	private static final int MULTI_MIN_ENTRIES = 2;
+	/**
+	 * 面板显示门槛：只要存在 1 名有效高亮目标就展示。
+	 *
+	 * <p>三种模式（指定单人 / 指定多人 / 区块内全员）一视同仁，
+	 * 单人模式同样能看到色块、玩家名与实时距离；总开关与面板开关各自独立提前返回。
+	 */
+	private static final int MIN_ENTRIES = 1;
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
@@ -54,16 +58,9 @@ public final class PlayerLegendHud implements HudElement {
 			return;
 		}
 
-		final HighlightMode mode = config.mode();
-
-		// 单人模式的固定颜色无需对照表。
-		if (mode == HighlightMode.SINGLE) {
-			return;
-		}
-
 		final List<HighlightEntry> entries = HighlightManager.getInstance().snapshot();
 
-		if (entries.isEmpty() || (mode == HighlightMode.MULTI_SELECTED && entries.size() < MULTI_MIN_ENTRIES)) {
+		if (entries.size() < MIN_ENTRIES) {
 			return;
 		}
 
