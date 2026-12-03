@@ -61,8 +61,6 @@ public final class PlayerTracerRenderer {
 
 	/** 第一人称下起点沿镜头正前方的前移距离（格）。 */
 	private static final double FIRST_PERSON_FORWARD_OFFSET = 1.0;
-	/** 第一人称下起点沿镜头上方向的反向微偏距离（格），用于避开准星。 */
-	private static final double FIRST_PERSON_DOWN_OFFSET = 0.03;
 
 	private static final RenderPipeline TRACER_PIPELINE = RenderPipelines.register(
 		RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
@@ -204,8 +202,9 @@ public final class PlayerTracerRenderer {
 	 * <ul>
 	 *     <li><b>第三人称</b>（{@code CameraType#isFirstPerson()} 为 false）：本地玩家插值后的碰撞箱中心，
 	 *     与端点同口径，线条自然从身体中间伸出；不做任何摇晃抵消。</li>
-	 *     <li><b>第一人称</b>：锚定在<b>相机局部空间</b>的 {@code (0, -0.03, -1)}，
-	 *     再抵消原版施加在投影上的视角摇晃，最终旋回世界空间。见 {@link #firstPersonStart}。</li>
+	 *     <li><b>第一人称</b>：锚定在<b>相机局部空间</b>的 {@code (0, 0, -1)}——
+	 *     即屏幕准星十字的正中心，再抵消原版施加在投影上的视角摇晃，最终旋回世界空间。
+	 *     见 {@link #firstPersonStart}。</li>
 	 * </ul>
 	 */
 	private static Vec3 resolveStart(final Minecraft minecraft, final LevelRenderContext context,
@@ -245,9 +244,8 @@ public final class PlayerTracerRenderer {
 	 * <p><b>终点不参与抵消</b>——它必须跟着世界一起晃，才能紧贴目标玩家的身体。
 	 */
 	private static Vec3 firstPersonStart(final LevelRenderContext context, final CameraRenderState cameraState) {
-		// 相机局部空间（右手系，-Z 为前方）：准星正下方极近处。
-		final Vector3f local = new Vector3f(0.0F, -(float) FIRST_PERSON_DOWN_OFFSET,
-			-(float) FIRST_PERSON_FORWARD_OFFSET);
+		// 相机局部空间（右手系，-Z 为前方）：即屏幕准星十字的正中心。
+		final Vector3f local = new Vector3f(0.0F, 0.0F, -(float) FIRST_PERSON_FORWARD_OFFSET);
 
 		// B⁻¹ 作用于局部点，抵消即将被施加的摇晃。
 		bobMatrix(context.gameRenderer().gameRenderState(), cameraState).invert().transformPosition(local);
