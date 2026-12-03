@@ -133,6 +133,7 @@ cd player-highlighter
 
 - **Xaero's Minimap / World Map**：已隔离。发光与配色覆写严格限定在主世界实体批量提取阶段（`LevelExtractor#extractVisibleEntities`），第三方模组离屏烘培玩家头像、GUI 实体预览、刷怪笼展示实体一律走原版逻辑，不会被染成纯色方块。隔离基于原版渲染时机，不含任何对 Xaero 的依赖。
 - **Sodium / Iris**：隔离不替换任何渲染路径，仅对「是否覆写原版描边色」做时机关闭，不干扰光影与区块渲染。
+- **EntityCulling**：自动兼容。模组会通过 EntityCulling 官方的动态实体白名单 API（`addDynamicEntityWhitelist`）注册「当前被高亮的玩家」，使其不会被遮挡剔除吃掉——不需要手动把 `minecraft:player` 写进 `entityculling.json`。豁免范围仅限高亮目标，其他实体照常剔除；未安装时完全不加载相关代码。
 - **Mod Menu**：纯可选软依赖。未安装时模组完全不受影响，可用快捷键 `H` 打开设置。
 
 ---
