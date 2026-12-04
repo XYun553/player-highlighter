@@ -5,7 +5,8 @@
 	"client": [
 		"MinecraftMixin",
 		"EntityMixin",
-		"LevelExtractorMixin"
+		"LevelExtractorMixin",
+		"KeyboardHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

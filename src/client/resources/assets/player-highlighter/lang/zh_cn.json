@@ -51,6 +51,17 @@
 	"player-highlighter.picker.empty": "没有其他在线玩家",
 	"player-highlighter.picker.back": "返回",
 
+	"player-highlighter.gui.hotkey": "开关热键: %s",
+	"player-highlighter.gui.hotkey.recording": "> 请按键... <",
+	"player-highlighter.gui.hotkey.tooltip": "点击录制组合键 · Esc 取消 · Del/右键清空",
+	"player-highlighter.hotkey.unbound": "未绑定",
+	"player-highlighter.hotkey.ctrl": "Ctrl",
+	"player-highlighter.hotkey.alt": "Alt",
+	"player-highlighter.hotkey.shift": "Shift",
+	"player-highlighter.hotkey.separator": "+",
+	"player-highlighter.hotkey.on": "玩家高亮：已开启",
+	"player-highlighter.hotkey.off": "玩家高亮：已关闭",
+
 	"key.category.player-highlighter.main": "玩家高亮",
 	"key.player-highlighter.open_settings": "打开设置界面"
 }

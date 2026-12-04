@@ -40,6 +40,8 @@ public final class ModConfig {
 	public boolean tracerEnabled = false;
 	/** HUD 图例排序方式。旧配置缺失 / null / 非法值统一回退 {@code DISTANCE}。 */
 	public String panelSortOrder = PanelSortOrder.DISTANCE.name();
+	/** 一键开关总开关的组合键。旧配置缺失该对象时由字段初始值兜底（未绑定）。 */
+	public ToggleHotkey toggleHotkey = new ToggleHotkey();
 
 	/** 容错后的模式枚举。 */
 	public HighlightMode mode() {
@@ -66,6 +68,20 @@ public final class ModConfig {
 
 	public void setPanelSortOrder(final PanelSortOrder order) {
 		this.panelSortOrder = (order == null ? PanelSortOrder.DISTANCE : order).name();
+	}
+
+	/**
+	 * 容错后的组合键配置。
+	 *
+	 * <p>Gson 遇到 {@code "toggleHotkey": null} 会把字段直接置空，这里负责补回一个未绑定的默认实例，
+	 * 保证调用方永远不需要判空。
+	 */
+	public ToggleHotkey toggleHotkey() {
+		if (this.toggleHotkey == null) {
+			this.toggleHotkey = new ToggleHotkey();
+		}
+
+		return this.toggleHotkey;
 	}
 
 	/** 单人模式使用的固定颜色，24 位 {@code 0xRRGGBB}。 */
@@ -183,6 +199,51 @@ public final class ModConfig {
 		this.customChunkRadius = clamp(this.customChunkRadius, MIN_CHUNK_RADIUS, MAX_CHUNK_RADIUS);
 		this.panelOffsetX = clamp(this.panelOffsetX, MIN_PANEL_OFFSET, MAX_PANEL_OFFSET);
 		this.panelOffsetY = clamp(this.panelOffsetY, MIN_PANEL_OFFSET, MAX_PANEL_OFFSET);
+
+		final ToggleHotkey hotkey = this.toggleHotkey();
+
+		if (hotkey.keyCode < NO_KEY) {
+			hotkey.keyCode = NO_KEY;
+		}
+
+		// 未绑定就顺手清掉残留修饰键，避免配置里出现「keyCode=-1 但 ctrl=true」这种半残状态。
+		if (!hotkey.isBound()) {
+			hotkey.ctrl = false;
+			hotkey.alt = false;
+			hotkey.shift = false;
+		}
+	}
+
+	/** {@link ToggleHotkey#keyCode} 的「未绑定」哨兵值。 */
+	public static final int NO_KEY = -1;
+
+	/**
+	 * 一键开关总开关的组合键。
+	 *
+	 * <p>字段全部是 Gson 直读的公有字段；{@code keyCode} 用 GLFW 键码，
+	 * {@code -1} 表示未绑定。修饰键只记 Ctrl / Alt / Shift 三个，
+	 * 与 {@code KeyEvent#hasControlDown() / hasAltDown() / hasShiftDown()} 一一对应。
+	 */
+	public static final class ToggleHotkey {
+		public int keyCode = NO_KEY;
+		public boolean ctrl;
+		public boolean alt;
+		public boolean shift;
+
+		public boolean isBound() {
+			return this.keyCode != NO_KEY;
+		}
+
+		public void bind(final int keyCode, final boolean ctrl, final boolean alt, final boolean shift) {
+			this.keyCode = keyCode;
+			this.ctrl = ctrl;
+			this.alt = alt;
+			this.shift = shift;
+		}
+
+		public void clear() {
+			this.bind(NO_KEY, false, false, false);
+		}
 	}
 
 	private static float clamp(final float value, final float min, final float max) {

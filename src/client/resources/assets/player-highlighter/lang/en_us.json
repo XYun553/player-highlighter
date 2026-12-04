@@ -51,6 +51,17 @@
 	"player-highlighter.picker.empty": "No other players online",
 	"player-highlighter.picker.back": "Back",
 
+	"player-highlighter.gui.hotkey": "Hotkey: %s",
+	"player-highlighter.gui.hotkey.recording": "> Press a key... <",
+	"player-highlighter.gui.hotkey.tooltip": "Click to record · Esc to cancel · Del/Right-click to clear",
+	"player-highlighter.hotkey.unbound": "Not bound",
+	"player-highlighter.hotkey.ctrl": "Ctrl",
+	"player-highlighter.hotkey.alt": "Alt",
+	"player-highlighter.hotkey.shift": "Shift",
+	"player-highlighter.hotkey.separator": "+",
+	"player-highlighter.hotkey.on": "Player Highlight: ON",
+	"player-highlighter.hotkey.off": "Player Highlight: OFF",
+
 	"key.category.player-highlighter.main": "Player Highlighter",
 	"key.player-highlighter.open_settings": "Open settings"
 }

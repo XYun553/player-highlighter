@@ -5,13 +5,19 @@ import com.example.playerhighlighter.client.config.ModConfig;
 import com.example.playerhighlighter.client.core.HighlightManager;
 import com.example.playerhighlighter.client.core.HighlightMode;
 import com.example.playerhighlighter.client.core.PanelCorner;
+import com.example.playerhighlighter.client.core.ToggleHotkeyHandler;
 import com.example.playerhighlighter.client.gui.widget.ColorSwatch;
+import com.example.playerhighlighter.client.gui.widget.HotkeyButton;
 import com.example.playerhighlighter.client.gui.widget.PlayerSelectionList;
 import com.example.playerhighlighter.client.gui.widget.ValueSlider;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -49,7 +55,11 @@ public final class HighlightSettingsScreen extends Screen {
 	private static final int TARGET_BLOCK_HEIGHT = 52;
 	private static final int SWATCH_SIZE = 18;
 	private static final int HEX_BOX_OFFSET = 128;
-	private static final int DONE_BUTTON_MAX_WIDTH = 200;
+
+	/** 底部热键按钮的三种文字颜色：已绑定 / 未绑定 / 录制中。 */
+	private static final int HOTKEY_BOUND_COLOR = 0xFFFFFFFF;
+	private static final int HOTKEY_UNBOUND_COLOR = 0xFF9E9E9E;
+	private static final int HOTKEY_RECORDING_COLOR = 0xFFFFD54F;
 
 	/** 窗口偏矮时的紧凑参数。 */
 	private static final int COMPACT_ROW_HEIGHT = 18;
@@ -79,6 +89,10 @@ public final class HighlightSettingsScreen extends Screen {
 
 	private @Nullable EditBox nameBox;
 	private @Nullable EditBox hexBox;
+	private @Nullable HotkeyButton hotkeyButton;
+
+	/** 是否正在录制组合键。录制期间所有按键都被本页吞掉，不会落进输入框。 */
+	private boolean recordingHotkey;
 
 	private int backdropX;
 	private int backdropY;
@@ -97,6 +111,9 @@ public final class HighlightSettingsScreen extends Screen {
 		this.labels.clear();
 		this.nameBox = null;
 		this.hexBox = null;
+		this.hotkeyButton = null;
+		// 重建控件时（切换模式、窗口缩放）一并放弃未完成的录制，避免状态与控件生命周期脱节。
+		this.recordingHotkey = false;
 
 		// ── 自适应尺寸 ─────────────────────────────────────────────
 		final int contentWidth = Math.min(MAX_CONTENT_WIDTH, Math.max(MIN_CONTENT_WIDTH, this.width - 16));
@@ -243,13 +260,21 @@ public final class HighlightSettingsScreen extends Screen {
 
 		y += pitch + 4;
 
-		// ── 4. 底部操作栏 ───────────────────────────────────────────
-		final int doneWidth = Math.min(DONE_BUTTON_MAX_WIDTH, contentWidth);
+		// ── 4. 底部操作栏：左「开关热键」右「保存并关闭」 ─────────────
+		// 两列直接复用上面的 left / rightX / half，与「面板排序 / 重新随机配色」严格对齐。
 		final int doneY = Math.min(y, Math.max(0, this.height - rowHeight - 4));
+
+		this.hotkeyButton = new HotkeyButton(left, doneY, half, rowHeight, this.font,
+			Component.translatable("player-highlighter.gui.hotkey"),
+			this::startHotkeyRecording, this::clearHotkey);
+		this.hotkeyButton.setTooltip(Tooltip.create(
+			Component.translatable("player-highlighter.gui.hotkey.tooltip")));
+		this.addRenderableWidget(this.hotkeyButton);
+		this.refreshHotkeyButton();
 
 		this.addRenderableWidget(Button
 			.builder(Component.translatable("player-highlighter.gui.save"), button -> this.saveAndClose())
-			.bounds((this.width - doneWidth) / 2, doneY, doneWidth, rowHeight)
+			.bounds(rightX, doneY, half, rowHeight)
 			.build());
 
 		// 内容区底板范围：盖住从标题带到底部按钮的整块区域，用于压亮背景。
@@ -369,6 +394,106 @@ public final class HighlightSettingsScreen extends Screen {
 	private void saveAndClose() {
 		ConfigManager.save(this.config);
 		this.minecraft.gui.setScreen(this.parent);
+	}
+
+	// ── 组合键录制 ─────────────────────────────────────────────────
+
+	/**
+	 * 录制态必须在 {@code super} 之前拦截。
+	 *
+	 * <p>26.2 的 {@code Screen#keyPressed(KeyEvent)} 第一句就是
+	 * {@code if (event.isEscape() && this.shouldCloseOnEsc()) { this.onClose(); return true; }}，
+	 * 若先走 super，按 Esc 会直接关掉设置页而不是取消录制。
+	 */
+	@Override
+	public boolean keyPressed(final KeyEvent event) {
+		if (this.recordingHotkey) {
+			return this.handleHotkeyRecording(event);
+		}
+
+		return super.keyPressed(event);
+	}
+
+	/**
+	 * 录制态下点其他区域即退出，并且不吞掉这次点击——它照常分发给目标控件。
+	 * 点热键按钮自身不算「其他区域」，避免左键想重新录、右键想清空时反而先被取消。
+	 */
+	@Override
+	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (this.recordingHotkey
+			&& (this.hotkeyButton == null || !this.hotkeyButton.isMouseOver(event.x(), event.y()))) {
+			this.stopHotkeyRecording();
+		}
+
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	private boolean handleHotkeyRecording(final KeyEvent event) {
+		// Esc：取消本次录制，保留原绑定（绝不能走到 onClose）。
+		if (event.isEscape()) {
+			this.stopHotkeyRecording();
+			return true;
+		}
+
+		final int key = event.key();
+
+		// Backspace / Delete：清空绑定并退出录制。
+		if (key == InputConstants.KEY_BACKSPACE || key == InputConstants.KEY_DELETE) {
+			this.clearHotkey();
+			return true;
+		}
+
+		// 只按了修饰键：保持录制态，继续等主键。
+		if (ToggleHotkeyHandler.isPureModifier(key)) {
+			return true;
+		}
+
+		this.config.toggleHotkey().bind(key,
+			event.hasControlDown(), event.hasAltDown(), event.hasShiftDown());
+		this.stopHotkeyRecording();
+		return true;
+	}
+
+	private void startHotkeyRecording() {
+		// 先摘掉焦点，否则玩家名 / HEX 输入框会继续吃字符。
+		this.setFocused(null);
+		this.recordingHotkey = true;
+		this.refreshHotkeyButton();
+	}
+
+	private void stopHotkeyRecording() {
+		this.recordingHotkey = false;
+		this.refreshHotkeyButton();
+	}
+
+	/** 右键任意时刻都直接清空；Backspace / Delete 走同一条路径。 */
+	private void clearHotkey() {
+		this.config.toggleHotkey().clear();
+		this.recordingHotkey = false;
+		this.refreshHotkeyButton();
+	}
+
+	private void refreshHotkeyButton() {
+		if (this.hotkeyButton == null) {
+			return;
+		}
+
+		final ModConfig.ToggleHotkey hotkey = this.config.toggleHotkey();
+		final Component label;
+		final int color;
+
+		if (this.recordingHotkey) {
+			label = Component.translatable("player-highlighter.gui.hotkey.recording");
+			color = HOTKEY_RECORDING_COLOR;
+		} else {
+			label = Component.translatable("player-highlighter.gui.hotkey",
+				ToggleHotkeyHandler.describe(hotkey));
+			color = hotkey.isBound() ? HOTKEY_BOUND_COLOR : HOTKEY_UNBOUND_COLOR;
+		}
+
+		// setMessage 供旁白使用，setDisplay 负责实际绘制。
+		this.hotkeyButton.setMessage(label);
+		this.hotkeyButton.setDisplay(label, color, this.recordingHotkey);
 	}
 
 	private void scheduleRebuild() {
