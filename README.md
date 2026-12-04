@@ -43,6 +43,13 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 - 在线玩家头像选择页：皮肤头像（含帽子层）、按名字实时搜索、滚轮滚动
 - 所有改动实时生效，「保存并关闭」与 `ESC` 都会写入配置文件
 
+### 一键开关热键
+
+- 设置界面底部左侧按钮：点击后按下任意组合（如 `Alt+H`）即完成绑定，`Esc` 取消、`Del` 或右键清空
+- 只在游戏内、无界面时生效，且修饰键**精确匹配**——绑 `H` 时按 `Ctrl+H` 不会误触，反之亦然
+- 触发后在 ActionBar 显示「玩家高亮：已开启 / 已关闭」，配置立即落盘
+- 轮廓、HUD 面板、引导连线与 EntityCulling 白名单读取同一份开关，**当帧同步生效**
+
 ### 可选：Mod Menu 集成
 
 安装 [Mod Menu](https://modrinth.com/mod/modmenu) 后，模组列表里本模组的配置按钮会直接打开设置界面。未安装时完全不受影响（软依赖，不打包进 jar）。
@@ -75,6 +82,7 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 
 - 游戏内按 `H` 打开设置界面
 - 或：主菜单 / 暂停菜单 → `Mods` → `Player Highlighter` → 齿轮图标（需 Mod Menu）
+- 一键开关：在设置界面底部左侧绑定组合键后，游戏内按该组合即可开关总开关（默认未绑定）
 - 配置文件：`.minecraft/config/player-highlighter.json`，缺失字段会自动使用默认值，损坏时自动备份为 `.corrupt` 并回退默认配置
 
 ### 快速上手
@@ -106,6 +114,7 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 | `showDistanceInPanel` | boolean | `true` | 图例中是否显示与目标的距离 |
 | `tracerEnabled` | boolean | `false` | 引导连线开关 |
 | `panelSortOrder` | string | `DISTANCE` | 图例排序：`DISTANCE`（按距离）/ `ALPHABETICAL`（按首字母） |
+| `toggleHotkey` | object | 未绑定 | 一键开关组合键：`{ keyCode, ctrl, alt, shift }`，`keyCode = -1` 表示未绑定 |
 
 > 扫描范围始终限定在**客户端已加载的区块**内，绝不会获取服务端有但客户端没加载的实体信息。
 
@@ -149,7 +158,7 @@ cd player-highlighter
 
 ## English Summary
 
-A client-side Minecraft **26.2** Fabric mod that highlights players with per-player colored glowing outlines, adding a scalable HUD color legend, through-wall tracer lines, and a fully in-game settings screen. Requires Fabric Loader >= 0.19.0 and Fabric API. No server-side installation needed. Mod Menu support is optional (soft dependency, not bundled).
+A client-side Minecraft **26.2** Fabric mod that highlights players with per-player colored glowing outlines, adding a scalable HUD color legend, through-wall tracer lines, a fully in-game settings screen, and a recordable one-key toggle hotkey. Requires Fabric Loader >= 0.19.0 and Fabric API. No server-side installation needed. Mod Menu support is optional (soft dependency, not bundled).
 
 ---
 
