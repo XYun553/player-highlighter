@@ -6,6 +6,7 @@ import com.example.playerhighlighter.client.core.HighlightManager;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -64,6 +65,11 @@ public final class PlayerTracerRenderer {
 	private static final RenderPipeline TRACER_PIPELINE = RenderPipelines.register(
 		RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
 			.withLocation("pipeline/player_highlighter_tracer")
+			// 26.3 起必须显式声明颜色目标。LINES_SNIPPET 只带 shader / 顶点格式 / 深度状态，
+			// 不含任何 color target；一旦漏掉这一句，管线颜色目标数为 0，绘制时
+			// FrontendRenderPass#setPipeline 会因「附件数量不匹配」抛 IllegalStateException。
+			// 原版 LINES 管线同样是在 snippet 之上补 ColorTargetState.DEFAULT。
+			.withColorTargetState(ColorTargetState.DEFAULT)
 			// 深度测试恒通过 + 不写深度 => 线条永远画在最上层，实现隔墙可见。
 			.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
 			.build());
