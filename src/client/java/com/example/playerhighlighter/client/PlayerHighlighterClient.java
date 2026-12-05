@@ -35,7 +35,7 @@ public class PlayerHighlighterClient implements ClientModInitializer {
 
 		openSettingsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			KEY_OPEN_SETTINGS,
-			InputConstants.Type.KEYSYM,
+			InputConstants.Type.KEYBOARD,
 			InputConstants.KEY_H,
 			category));
 

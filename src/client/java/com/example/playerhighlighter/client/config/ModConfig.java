@@ -42,6 +42,18 @@ public final class ModConfig {
 	public String panelSortOrder = PanelSortOrder.DISTANCE.name();
 	/** 一键开关总开关的组合键。旧配置缺失该对象时由字段初始值兜底（未绑定）。 */
 	public ToggleHotkey toggleHotkey = new ToggleHotkey();
+	/**
+	 * 配置结构版本。
+	 *
+	 * <p>26.3 把输入后端从 GLFW 换成 SDL，{@code ToggleHotkey#keyCode} 的语义
+	 * 从「GLFW keycode」变成「SDL scancode」，两者数值完全不同，旧绑定无法直接沿用。
+	 * 因此 {@link #sanitize()} 见到版本号低于 {@link #CONFIG_VERSION} 时会清空该绑定，
+	 * 避免用户按一个莫名其妙的键。
+	 */
+	public int configVersion = 0;
+
+	/** 当前配置结构版本：2 = MC 26.3（SDL scancode）。 */
+	public static final int CONFIG_VERSION = 2;
 
 	/** 容错后的模式枚举。 */
 	public HighlightMode mode() {
@@ -202,6 +214,13 @@ public final class ModConfig {
 
 		final ToggleHotkey hotkey = this.toggleHotkey();
 
+		if (this.configVersion < CONFIG_VERSION) {
+			// 26.2 的 keyCode 是 GLFW keycode，26.3 是 SDL scancode，数值空间完全不同。
+			// 与其猜一个映射表，不如让用户重录一次。
+			hotkey.clear();
+			this.configVersion = CONFIG_VERSION;
+		}
+
 		if (hotkey.keyCode < NO_KEY) {
 			hotkey.keyCode = NO_KEY;
 		}
@@ -220,8 +239,8 @@ public final class ModConfig {
 	/**
 	 * 一键开关总开关的组合键。
 	 *
-	 * <p>字段全部是 Gson 直读的公有字段；{@code keyCode} 用 GLFW 键码，
-	 * {@code -1} 表示未绑定。修饰键只记 Ctrl / Alt / Shift 三个，
+	 * <p>字段全部是 Gson 直读的公有字段；{@code keyCode} 用 SDL scancode
+	 * （26.3 起输入后端换成了 SDL，{@code KEY_H = 11}），{@code -1} 表示未绑定。修饰键只记 Ctrl / Alt / Shift 三个，
 	 * 与 {@code KeyEvent#hasControlDown() / hasAltDown() / hasShiftDown()} 一一对应。
 	 */
 	public static final class ToggleHotkey {

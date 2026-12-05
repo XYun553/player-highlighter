@@ -3,12 +3,12 @@ package com.example.playerhighlighter.client.render;
 import com.example.playerhighlighter.client.config.ConfigManager;
 import com.example.playerhighlighter.client.config.ModConfig;
 import com.example.playerhighlighter.client.core.HighlightManager;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,7 +17,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
-import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.GameRenderState;
@@ -73,7 +72,6 @@ public final class PlayerTracerRenderer {
 		"player_highlighter_tracer",
 		RenderSetup.builder(TRACER_PIPELINE)
 			.setLayeringTransform(LayeringTransform.NO_LAYERING)
-			.setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
 			.createRenderSetup());
 
 	private PlayerTracerRenderer() {
@@ -287,7 +285,7 @@ public final class PlayerTracerRenderer {
 
 		if (entity.isDeadOrDying) {
 			final float duration = Math.min(entity.deathTime, 20.0F);
-			stack.mulPose(Axis.ZP.rotationDegrees(40.0F - 8000.0F / (duration + 200.0F)));
+			stack.rotateDegrees(Axis.ZP, 40.0F - 8000.0F / (duration + 200.0F));
 		}
 
 		if (hurt < 0.0F) {
@@ -303,10 +301,10 @@ public final class PlayerTracerRenderer {
 		hurt /= entity.hurtDuration;
 		hurt = Mth.sin(hurt * hurt * hurt * hurt * (float) Math.PI);
 		final float rr = entity.hurtDir;
-		stack.mulPose(Axis.YP.rotationDegrees(-rr));
+		stack.rotateDegrees(Axis.YP, -rr);
 		final float tiltAmount = (float) (-hurt * 14.0 * gameState.optionsRenderState.damageTiltStrength);
-		stack.mulPose(Axis.ZP.rotationDegrees(tiltAmount));
-		stack.mulPose(Axis.YP.rotationDegrees(rr));
+		stack.rotateDegrees(Axis.ZP, tiltAmount);
+		stack.rotateDegrees(Axis.YP, rr);
 	}
 
 	/** 与 {@code GameRenderer#bobView(CameraRenderState, PoseStack)} 逐行对应。 */
@@ -323,7 +321,7 @@ public final class PlayerTracerRenderer {
 			Mth.sin(walk * (float) Math.PI) * bob * 0.5F,
 			-Math.abs(Mth.cos(walk * (float) Math.PI) * bob),
 			0.0F);
-		stack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(walk * (float) Math.PI) * bob * 3.0F));
-		stack.mulPose(Axis.XP.rotationDegrees(Math.abs(Mth.cos(walk * (float) Math.PI - 0.2F) * bob) * 5.0F));
+		stack.rotateDegrees(Axis.ZP, Mth.sin(walk * (float) Math.PI) * bob * 3.0F);
+		stack.rotateDegrees(Axis.XP, Math.abs(Mth.cos(walk * (float) Math.PI - 0.2F) * bob) * 5.0F);
 	}
 }

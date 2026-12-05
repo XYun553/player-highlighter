@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * 「一键开关总开关」组合键的运行时逻辑与展示逻辑。
@@ -17,7 +16,8 @@ import org.lwjgl.glfw.GLFW;
  * InputConstants.setupKeyboardCallbacks(...) → KeyEvent
  *   → Minecraft#execute → KeyboardHandler#keyPress(long handle, int action, KeyEvent event)
  * </pre>
- * {@code action} 是 GLFW 动作码：{@code GLFW_PRESS = 1}、{@code GLFW_REPEAT = 2}、{@code GLFW_RELEASE = 0}。
+ * {@code action} 取自 {@link InputConstants}：{@code PRESS = 1}、{@code RELEASE = 0}、{@code REPEAT = -1}。
+ * 26.3 把输入后端从 GLFW 换成了 SDL，键码语义也随之变成 <b>SDL scancode</b>（例如 {@code KEY_H = 11}）。
  * 只有 {@code PRESS} 才算一次触发，长按连发与松开都必须忽略。
  *
  * <p>这里刻意不做「消费按键」（不 cancel）：{@code keyPress} 是所有键盘输入的公共入口，
@@ -25,12 +25,12 @@ import org.lwjgl.glfw.GLFW;
  * 这是热键类模组的常规行为。
  */
 public final class ToggleHotkeyHandler {
-	/** 左右 Ctrl / Shift / Alt / Super 的 GLFW 键码：录制时按到它们应继续等待主键。 */
+	/** 左右 Ctrl / Shift / Alt / Super 的 SDL scancode：录制时按到它们应继续等待主键。 */
 	private static final int[] PURE_MODIFIER_KEYS = {
-		GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT,
-		GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL,
-		GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT,
-		GLFW.GLFW_KEY_LEFT_SUPER, GLFW.GLFW_KEY_RIGHT_SUPER
+		InputConstants.KEY_LSHIFT, InputConstants.KEY_RSHIFT,
+		InputConstants.KEY_LCONTROL, InputConstants.KEY_RCONTROL,
+		InputConstants.KEY_LALT, InputConstants.KEY_RALT,
+		InputConstants.KEY_LGUI, InputConstants.KEY_RGUI
 	};
 
 	private ToggleHotkeyHandler() {
@@ -96,7 +96,7 @@ public final class ToggleHotkeyHandler {
 	/**
 	 * 组合键的可读文本：{@code Ctrl+Shift+H}，无空格拼接以免按钮文字溢出。
 	 *
-	 * <p>主键名取自 {@code InputConstants.Type.KEYSYM.getOrCreate(keyCode).getDisplayName()}，
+	 * <p>主键名取自 {@code InputConstants.Type.KEYBOARD.getOrCreate(keyCode).getDisplayName()}，
 	 * 与游戏内按键设置的显示保持一致（含本地化）。
 	 */
 	public static Component describe(final ModConfig.ToggleHotkey hotkey) {
@@ -134,7 +134,7 @@ public final class ToggleHotkeyHandler {
 			text.append(separator());
 		}
 
-		text.append(InputConstants.Type.KEYSYM.getOrCreate(hotkey.keyCode).getDisplayName());
+		text.append(InputConstants.Type.KEYBOARD.getOrCreate(hotkey.keyCode).getDisplayName());
 		return text;
 	}
 
