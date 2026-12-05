@@ -2,7 +2,7 @@
 
 [![build](https://github.com/XYun553/player-highlighter/actions/workflows/build.yml/badge.svg)](https://github.com/XYun553/player-highlighter/actions/workflows/build.yml)
 
-Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独立颜色的发光轮廓，配合可缩放的 HUD 颜色图例、隔墙可见的引导连线，以及完整的游戏内可视化设置界面。
+Minecraft **26.3** 的纯客户端玩家高亮模组：给每个玩家分配独立颜色的发光轮廓，配合可缩放的 HUD 颜色图例、隔墙可见的引导连线，以及完整的游戏内可视化设置界面。
 
 无需在服务端安装，多人服务器、单机、局域网世界均可直接使用。
 
@@ -60,11 +60,11 @@ Minecraft **26.2** 的纯客户端玩家高亮模组：给每个玩家分配独�
 
 | 项目 | 版本 |
 |---|---|
-| Minecraft | 26.2 |
+| Minecraft | 26.3 |
 | Fabric Loader | >= 0.19.0 |
-| Fabric API | 0.161.0+26.2 或更高 |
+| Fabric API | 0.169.0+26.3 或更高 |
 | Java | 25（运行与构建） |
-| Mod Menu | 可选，20.0.4 |
+| Mod Menu | 可选，21.0.2 |
 
 ---
 
@@ -132,7 +132,7 @@ cd player-highlighter
 
 产物：`build/libs/player-highlighter-<version>.jar`
 
-> 本项目使用 Minecraft 26.2 官方去混淆的 Mojang 命名，因此 `build.gradle` 中**没有** `mappings` 配置块，构建产物也无需 remap。
+> 本项目使用 Minecraft 26.3 官方去混淆的 Mojang 命名，因此 `build.gradle` 中**没有** `mappings` 配置块，构建产物也无需 remap。
 
 本地调试：`./gradlew runClient`，运行目录为 `run/`。
 
@@ -158,7 +158,7 @@ cd player-highlighter
 
 ## English Summary
 
-A client-side Minecraft **26.2** Fabric mod that highlights players with per-player colored glowing outlines, adding a scalable HUD color legend, through-wall tracer lines, a fully in-game settings screen, and a recordable one-key toggle hotkey. Requires Fabric Loader >= 0.19.0 and Fabric API. No server-side installation needed. Mod Menu support is optional (soft dependency, not bundled).
+A client-side Minecraft **26.3** Fabric mod that highlights players with per-player colored glowing outlines, adding a scalable HUD color legend, through-wall tracer lines, a fully in-game settings screen, and a recordable one-key toggle hotkey. Requires Fabric Loader >= 0.19.0 and Fabric API. No server-side installation needed. Mod Menu support is optional (soft dependency, not bundled).
 
 ---
 
