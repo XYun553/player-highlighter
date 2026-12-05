@@ -46,3 +46,7 @@ replay_*.log
 AGENTS.md
 SPEC.md
 Minecraft_player_pixel_art_icon_9bd90ba4_2K.png
+
+# 本地崩溃报告（PCL 导出，勿入库）
+错误报告-*/
+crash-*.txt
