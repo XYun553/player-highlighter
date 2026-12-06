@@ -1,5 +1,6 @@
 package com.example.playerhighlighter.client.gui.widget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -16,9 +17,9 @@ import net.minecraft.network.chat.Component;
  * 原版按钮的文字颜色写死在其 {@code extractWidgetRenderState} 里，覆写后反而要重画整套底图。
  * 这里沿用 {@code ColorSwatch} 的写法，只依赖 {@link GuiGraphicsExtractor} 的 2D 图元。
  *
- * <p>26.2 的点击分发：{@code AbstractWidget#mouseClicked} 先问 {@link #isValidClickButton}，
- * 默认只认左键（{@code button == 0}）。要支持右键清空就必须重写它，
- * 否则右键事件在控件层就被丢掉了。
+ * <p>点击分发：{@code AbstractWidget#mouseClicked} 先问 {@link #isValidClickButton}，
+ * 26.3 的默认实现只认左键（{@code button == InputConstants.MOUSE_BUTTON_LEFT}，即 1）。
+ * 要支持右键清空就必须重写它，否则右键事件在控件层就被丢掉了。
  */
 public final class HotkeyButton extends AbstractWidget {
 	private static final int BACKGROUND_COLOR = 0x90000000;
@@ -69,14 +70,17 @@ public final class HotkeyButton extends AbstractWidget {
 
 	@Override
 	protected boolean isValidClickButton(final MouseButtonInfo buttonInfo) {
-		return buttonInfo.button() == 0 || buttonInfo.button() == 1;
+		return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT
+			|| buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
 	}
 
 	@Override
 	public void onClick(final MouseButtonEvent event, final boolean doubleClick) {
-		if (event.button() == 1) {
+		// 26.3 起鼠标按键是 1 基（SDL 约定）：左 = 1、中 = 2、右 = 3。
+		// 26.2 时代的「0 = 左、1 = 右」在这里会把左键当成右键，导致点一下按钮就清空绑定。
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			this.onRightClick.run();
-		} else {
+		} else if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			this.onLeftClick.run();
 		}
 	}
